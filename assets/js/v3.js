@@ -181,19 +181,21 @@
 
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const BUSY = new Set();
-    for (let d = new Date(2026, 11, 29); d <= new Date(2027, 0, 3); d = addDays(d, 1)) BUSY.add(keyOf(d));
+    // 29 декабря — 3 января свободны (решение владельца 16.12.2026)
     const PRICE_OVERRIDES = new Map();
     const setRange = (from, to, price) => {
       for (let d = parseKey(from); d <= parseKey(to); d = addDays(d, 1)) PRICE_OVERRIDES.set(keyOf(d), price);
     };
-    setRange('2026-12-24', '2026-12-28', 15000);
-    setRange('2027-01-04', '2027-01-07', 15000);
-    setRange('2027-01-08', '2027-01-10', 10000);
+    setRange('2026-12-18', '2026-12-23', 10000);
+    setRange('2026-12-24', '2026-12-28', 12000);
+    setRange('2026-12-29', '2027-01-03', 15000);
+    setRange('2027-01-04', '2027-01-07', 12000);
+    setRange('2027-01-08', '2027-01-10', 9000);
     const nightPrice = (d) => {
       const k = keyOf(d);
       if (PRICE_OVERRIDES.has(k)) return PRICE_OVERRIDES.get(k);
       const wd = d.getDay();
-      return (wd === 5 || wd === 6) ? 7000 : 4000;
+      return (wd === 5 || wd === 6) ? 8000 : 5000;
     };
 
     let view = new Date(today.getFullYear(), today.getMonth(), 1);
