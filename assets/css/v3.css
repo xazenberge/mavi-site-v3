@@ -677,3 +677,30 @@ p{margin:0 0 1em}
   .tile{padding:20px}
   .day-meta{flex-direction:column;gap:10px}
 }
+
+
+/* Mobile fixes 17.12.2026 */
+.btn-sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.bs-phone{min-height:44px}
+.ask-chip{min-height:44px;display:inline-flex;align-items:center}
+.pr-body li{flex-wrap:wrap}
+.pr-body li span{min-width:0;overflow-wrap:anywhere}
+@media (max-width: 760px){
+  body{padding-bottom:88px}
+  .price-row summary{grid-template-columns:30px minmax(0,1fr) minmax(0,46%)}
+  .pr-val{white-space:normal;text-align:right;line-height:1.25}
+  .pr-body li span:last-child{white-space:normal;text-align:right}
+}
+@media (max-width: 420px){
+  .book-card,.book-cal,.book-sum{min-width:0}
+  .book-cal{padding:18px 12px}
+  .book-sum{padding:22px 16px}
+  .cal-top{gap:8px}
+  .cal-top h3{font-size:22px}
+  .cal-nav button{width:38px;height:38px}
+  .cal-days{gap:2px}
+  .cal-day{min-height:50px;padding:5px 0 4px;border-radius:10px}
+  .cal-day .p{font-size:9.5px;line-height:1.05;white-space:normal;text-align:center}
+  .prices-intro h2{font-size:clamp(22px, 6.8vw, 34px);overflow-wrap:anywhere}
+  .pr-body{padding-left:0}
+}
