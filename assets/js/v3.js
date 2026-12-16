@@ -207,10 +207,6 @@
       if (isSummer(d)) return weekend ? 7000 : 4000;
       return weekend ? 8000 : 5000;
     };
-    function rangeHasHoliday(a, b) {
-      for (let d = new Date(a); d < b; d = addDays(d, 1)) { if (isHoliday(d)) return true; }
-      return false;
-    }
     // В праздничные даты вторая ночь дешевле: на Новый год (29.12–3.01) — на 1 000 ₽,
     // в остальные праздничные даты — на 500 ₽.
     function stayCalc(a, b) {
@@ -290,10 +286,6 @@
       for (let d = new Date(a); d < b; d = addDays(d, 1)) { if (BUSY.has(keyOf(d))) return false; }
       return true;
     }
-    function minNightsValid(a, b) {
-      if (!rangeHasHoliday(a, b)) return true;
-      return Math.round((b - a) / 86400000) >= 2;
-    }
     function nightsCount() { return (start && end) ? Math.round((end - start) / 86400000) : 0; }
 
     function updateSummary(message) {
@@ -325,12 +317,6 @@
           start = date; end = null;
           renderCalendar();
           updateSummary('В выбранный период есть занятые даты — выберите другие.');
-          return;
-        }
-        if (!minNightsValid(start, date)) {
-          end = null;
-          renderCalendar();
-          updateSummary('В праздничные даты бронирование минимум на 2 ночи — выберите дату выезда позже.');
           return;
         }
         end = date;
