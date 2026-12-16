@@ -360,7 +360,7 @@
         calRoot.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      window.open('https://t.me/mavivam55?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
+      window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
       updateSummary('Открыли Телеграм — нажмите «Отправить» в чате, чтобы мы получили заявку.');
     });
 
@@ -396,7 +396,7 @@
       const name = qName && qName.value.trim();
       if (name) lines.push('Имя: ' + name);
       lines.push(question);
-      window.open('https://t.me/mavivam55?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     });
   }
 
