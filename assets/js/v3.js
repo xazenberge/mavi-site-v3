@@ -181,7 +181,7 @@
 
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const BUSY = new Set();
-    // 29 декабря — 3 января свободны (решение владельца 16.12.2026)
+    // Занятых дат сейчас нет — все свободны (решение владельца 16.12.2026)
     const PRICE_OVERRIDES = new Map();
     const setRange = (from, to, price) => {
       for (let d = parseKey(from); d <= parseKey(to); d = addDays(d, 1)) PRICE_OVERRIDES.set(keyOf(d), price);
@@ -191,12 +191,42 @@
     setRange('2026-12-29', '2027-01-03', 15000);
     setRange('2027-01-04', '2027-01-07', 12000);
     setRange('2027-01-08', '2027-01-10', 9000);
+    // Лето — май–сентябрь: будни 4 000 ₽, выходные (пятница, суббота) 7 000 ₽.
+    // Зима — остальные месяцы: будни 5 000 ₽, выходные 8 000 ₽.
+    const isSummer = (d) => { const m = d.getMonth(); return m >= 4 && m <= 8; };
+    const isHoliday = (d) => PRICE_OVERRIDES.has(keyOf(d));
+    const isNewYear = (d) => {
+      const k = keyOf(d);
+      return k >= '2026-12-29' && k <= '2027-01-03';
+    };
     const nightPrice = (d) => {
       const k = keyOf(d);
       if (PRICE_OVERRIDES.has(k)) return PRICE_OVERRIDES.get(k);
       const wd = d.getDay();
-      return (wd === 5 || wd === 6) ? 8000 : 5000;
+      const weekend = (wd === 5 || wd === 6);
+      if (isSummer(d)) return weekend ? 7000 : 4000;
+      return weekend ? 8000 : 5000;
     };
+    function rangeHasHoliday(a, b) {
+      for (let d = new Date(a); d < b; d = addDays(d, 1)) { if (isHoliday(d)) return true; }
+      return false;
+    }
+    // В праздничные даты вторая ночь дешевле: на Новый год (29.12–3.01) — на 1 000 ₽,
+    // в остальные праздничные даты — на 500 ₽.
+    function stayCalc(a, b) {
+      const nights = Math.round((b - a) / 86400000);
+      let total = 0, discount = 0, idx = 0;
+      for (let d = new Date(a); d < b; d = addDays(d, 1)) {
+        let p = nightPrice(d);
+        idx += 1;
+        if (idx === 2) {
+          if (isNewYear(d)) { discount = 1000; p -= 1000; }
+          else if (isHoliday(d)) { discount = 500; p -= 500; }
+        }
+        total += p;
+      }
+      return { nights: nights, total: total, discount: discount };
+    }
 
     let view = new Date(today.getFullYear(), today.getMonth(), 1);
     let start = null, end = null;
@@ -260,6 +290,10 @@
       for (let d = new Date(a); d < b; d = addDays(d, 1)) { if (BUSY.has(keyOf(d))) return false; }
       return true;
     }
+    function minNightsValid(a, b) {
+      if (!rangeHasHoliday(a, b)) return true;
+      return Math.round((b - a) / 86400000) >= 2;
+    }
     function nightsCount() { return (start && end) ? Math.round((end - start) / 86400000) : 0; }
 
     function updateSummary(message) {
@@ -269,9 +303,9 @@
       const fmt = els.format ? els.format.value : 'dome-night';
       els.nightsEl.textContent = nights > 0 ? nights + ' ' + (nights === 1 ? 'ночь' : (nights < 5 ? 'ночи' : 'ночей')) : '—';
       if (nights > 0 && fmt === 'dome-night') {
-        let sum = 0;
-        for (let d = new Date(start); d < end; d = addDays(d, 1)) sum += nightPrice(d);
-        els.totalEl.textContent = fmtMoney(sum);
+        const calc = stayCalc(start, end);
+        els.totalEl.textContent = fmtMoney(calc.total);
+        if (!message && calc.discount > 0) message = 'Вторая ночь дешевле — скидка ' + fmtMoney(calc.discount) + '.';
       } else if (nights > 0) {
         els.totalEl.textContent = 'уточним';
       } else {
@@ -291,6 +325,12 @@
           start = date; end = null;
           renderCalendar();
           updateSummary('В выбранный период есть занятые даты — выберите другие.');
+          return;
+        }
+        if (!minNightsValid(start, date)) {
+          end = null;
+          renderCalendar();
+          updateSummary('В праздничные даты бронирование минимум на 2 ночи — выберите дату выезда позже.');
           return;
         }
         end = date;
