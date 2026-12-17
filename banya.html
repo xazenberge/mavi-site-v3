@@ -28,8 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{var _s=localStorage.getItem('maviSeason');document.documentElement.dataset.season=(_s==='summer'?'summer':'winter');}catch(e){document.documentElement.dataset.season='winter';}</script>
-  <link rel="stylesheet" href="assets/css/v3.css">
+<link rel="stylesheet" href="assets/css/v3.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Баня на дровах в лесу под Омском", "serviceType": "Баня на дровах", "description": "Русская баня на дровах до 6 человек в 25 км от Омска: парная и комната отдыха. Минимум 3 часа.", "url": "https://mavivam.store/banya.html", "image": "https://mavivam.store/assets/img/banya-inside.jpg", "provider": {"@type": "LocalBusiness", "name": "МаВи", "telephone": "+7-993-790-35-53"}, "offers": {"@type": "Offer", "priceCurrency": "RUB", "price": "2700", "description": "3 часа в будни — 2 700 ₽, в выходные — 3 300 ₽."}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Сколько длится минимальный заход в баню?", "acceptedAnswer": {"@type": "Answer", "text": "Минимум 3 часа. Меньше не топим: парная должна успеть нагреться как следует."}}, {"@type": "Question", "name": "Сколько человек вмещает баня?", "acceptedAnswer": {"@type": "Answer", "text": "До 6 человек."}}, {"@type": "Question", "name": "Что входит в баню?", "acceptedAnswer": {"@type": "Answer", "text": "Парная на дровах, комната отдыха и дрова. Веник, банщик и чай — заранее, хотя бы за 3 дня."}}, {"@type": "Question", "name": "Сколько стоит баня?", "acceptedAnswer": {"@type": "Answer", "text": "3 часа — 2 700 ₽ в будни и 3 300 ₽ в выходные, и зимой, и летом. Дополнительно: веник 500 ₽, уборка после веника 300 ₽, банщик 800 / 1 200 ₽ в час зимой и 600 / 1 000 ₽ летом."}}, {"@type": "Question", "name": "Летом после бани можно в бассейн?", "acceptedAnswer": {"@type": "Answer", "text": "Да, летом рядом работает бассейн под открытым небом — 400 / 600 ₽ за час с гостя (будни / выходные)."}}, {"@type": "Question", "name": "Можно приехать только в баню, без ночёвки?", "acceptedAnswer": {"@type": "Answer", "text": "Да, так приезжает большинство. Можно добавить беседку с мангалом или взять пакет «День всё включено»."}}]}</script>
 </head>
@@ -46,7 +45,7 @@
   </div>
 </header>
 <div class="fullmenu" id="fullmenu" aria-hidden="true">
-  <nav aria-label="Меню сайта"><a href="index.html"><span>Главная</span></a><a href="kupol.html"><span>Купольный дом</span></a><a href="kemping.html"><span>Палатки летом</span></a><a href="banya.html"><span>Баня на дровах</span></a><a href="den-na-territorii.html"><span>День на территории</span></a><a href="index.html#ceny"><span>Цены</span></a><a href="index.html#foto"><span>Фото</span></a><a href="index.html#voprosy"><span>Вопросы</span></a><a href="index.html#kontakty"><span>Контакты</span></a></nav>
+  <nav aria-label="Меню сайта"><a href="index.html"><span>Главная</span><small>01</small></a><a href="kupol.html"><span>Купольный дом</span><small>02</small></a><a href="kemping.html"><span>Палатки летом</span><small>03</small></a><a href="banya.html"><span>Баня на дровах</span><small>04</small></a><a href="den-na-territorii.html"><span>День на территории</span><small>05</small></a><a href="index.html#ceny"><span>Цены</span><small>06</small></a><a href="index.html#foto"><span>Фото</span><small>07</small></a><a href="index.html#voprosy"><span>Вопросы</span><small>08</small></a><a href="index.html#kontakty"><span>Контакты</span><small>09</small></a></nav>
   <div class="fullmenu-foot">
     <span>25 км от Омска · Черлакский тракт · Усть-Заостровка</span>
     <span><a href="tel:+79937903553">+7 993 790-35-53</a> · <a href="https://t.me/MaViVaM_bot" target="_blank" rel="noopener">Телеграм</a></span>
@@ -73,10 +72,6 @@
         <b>от 2 700 ₽</b>
         <small>будни / выходные 3 300 ₽</small>
       </div>
-      <div class="season-switch hero-season" role="group" aria-label="Время года">
-        <button class="season-btn active" type="button" data-season="winter" aria-pressed="true">Зима</button>
-        <button class="season-btn" type="button" data-season="summer" aria-pressed="false">Лето</button>
-      </div>
     </div>
   </div>
 </section>
@@ -85,12 +80,12 @@
 <section class="section">
   <div class="container">
     <div class="s-head s-title-row rv">
-      <div><h2>НАСТОЯЩИЙ ПАР<br><span class="hl-dark">В ЛЕСУ</span></h2></div>
+      <div><p class="s-num">(01) Баня</p><h2>НАСТОЯЩИЙ ПАР<br><span class="hl-dark">В ЛЕСУ</span></h2></div>
       <p class="s-lead">Парная на дровах и комната отдыха. Топим заранее — заходите сразу в жар. Минимальный заход — 3 часа: успеваете попариться, остыть и посидеть за чаем.</p>
     </div>
     <div class="sub-cards">
       <article class="sub-card-item rv"><img src="assets/img/banya-inside.jpg" alt="Парная в бане на дровах" loading="lazy"><h3>Парная</h3><p>Настоящие дрова, мягкий пар и запас тепла на весь заход.</p></article>
-      <article class="sub-card-item rv" data-d="1"><img src="assets/img/banya-3.jpg" alt="Баня на дровах снаружи" loading="lazy"><h3>Баня снаружи</h3><p>Домик бани на дровах в лесу: парная и комната отдыха внутри.</p></article>
+      <article class="sub-card-item rv" data-d="1"><img src="assets/img/banya-3.jpg" alt="Баня на дровах внутри" loading="lazy"><h3>Комната отдыха</h3><p>Чай, стол и место, чтобы остыть после пара.</p></article>
       <article class="sub-card-item rv" data-d="2"><img src="assets/img/fire-garlands.jpg" alt="Костёр и гирлянды вечером" loading="lazy"><h3>После бани</h3><p>Костёр, мангал и тишина леса. Летом — бассейн.</p></article>
     </div>
   </div>
@@ -98,20 +93,21 @@
 <section class="prices light">
   <div class="container prices-grid">
     <div class="prices-intro rv">
+      <p class="s-num">(02) Цены</p>
       <h2>БАНЯ<br><span class="hl-dark">И ДОПУСЛУГИ</span></h2>
       <p>До 6 человек. Минимум 3 часа.</p>
       <div class="price-note-small">Веник, уборка и банщик — заранее, хотя бы за 3 дня; чайного мастера — хотя бы за день. После бани можно добавить беседку с мангалом или летний бассейн.</div>
     </div>
     <div class="price-list rv">
-      <details class="price-row" open><summary><span class="pr-name">3 часа, будни<small>воскресенье — четверг</small></span><span class="pr-val">2 700 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Зимой и летом стоимость одна. До 6 человек, дрова включены.</p></div></details>
-      <details class="price-row"><summary><span class="pr-name">3 часа, выходные<small>пятница и суббота</small></span><span class="pr-val">3 300 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Зимой и летом стоимость одна. До 6 человек.</p></div></details>
-      <details class="price-row"><summary><span class="pr-name">1 час<small>сверх минимума</small></span><span class="pr-val">900 / 1 100 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Будни / выходные.</p></div></details>
-      <details class="price-row"><summary><span class="pr-name">Веник и банщик<small>по заказу</small></span><span class="pr-val">от 300 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Веник — 500 ₽, уборка после веника — 300 ₽, услуга банщика — <span data-season-text data-winter="800 / 1 200 ₽ в час" data-summer="600 / 1 000 ₽ в час">800 / 1 200 ₽ в час</span>. Чай — 200 ₽, чайная церемония — 1 500 / 2 000 ₽ в час.</p></div></details>
+      <details class="price-row" open><summary><span class="pr-num">01</span><span class="pr-name">3 часа, будни<small>воскресенье — четверг</small></span><span class="pr-val">2 700 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Зимой и летом стоимость одна. До 6 человек, дрова включены.</p></div></details>
+      <details class="price-row"><summary><span class="pr-num">02</span><span class="pr-name">3 часа, выходные<small>пятница и суббота</small></span><span class="pr-val">3 300 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Зимой и летом стоимость одна. До 6 человек.</p></div></details>
+      <details class="price-row"><summary><span class="pr-num">03</span><span class="pr-name">1 час<small>сверх минимума</small></span><span class="pr-val">900 / 1 100 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Будни / выходные.</p></div></details>
+      <details class="price-row"><summary><span class="pr-num">04</span><span class="pr-name">Веник и банщик<small>по заказу</small></span><span class="pr-val">от 300 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Веник — 500 ₽, уборка после веника — 300 ₽, услуга банщика — 800 / 1 200 ₽ в час зимой, 600 / 1 000 ₽ летом. Чай — 200 ₽, чайная церемония — 1 500 / 2 000 ₽ в час.</p></div></details>
     </div>
   </div>
 </section>
 <section class="rail-section">
-  <div class="container rail-head rv"><div><h2>АТМОСФЕРА<br><span class="hl">БАНИ</span></h2></div><p class="rail-hint">Тяните в сторону</p></div>
+  <div class="container rail-head rv"><div><p class="s-num light">(03) Фото</p><h2>АТМОСФЕРА<br><span class="hl">БАНИ</span></h2></div><p class="rail-hint">Тяните в сторону</p></div>
   <div class="rail">
     <figure class="rail-card w-l"><img src="assets/img/banya-inside.jpg" alt="Баня на дровах: парная" loading="lazy"><figcaption>Парная <span>баня</span></figcaption></figure>
     <figure class="rail-card w-m"><img src="assets/img/banya-2.jpg" alt="Баня на дровах в лесу" loading="lazy"><figcaption>Баня в лесу <span>баня</span></figcaption></figure>
@@ -122,6 +118,7 @@
 <section class="faq-section">
   <div class="container faq-layout">
     <div class="faq-side rv">
+      <p class="s-num">Вопросы</p>
       <h2>ЧАСТЫЕ<br><span class="hl-dark">ВОПРОСЫ</span></h2>
       <p>Не нашли ответ? Напишите в Телеграм или позвоните — ответим в течение дня.</p>
       <div class="ask-card">
@@ -187,6 +184,7 @@
         <a href="https://yandex.ru/maps/org/mavi/45577528468/" target="_blank" rel="noopener">Открыть в Яндекс Картах →</a>
       </div>
     </div>
+    <div class="foot-word" aria-hidden="true">МаВи</div>
     <div class="foot-bottom">
       <span>© <span data-year>2026</span> МаВи — территория отдыха, Омская область</span>
       <span>Фото и видео — наши, сняты на территории МаВи</span>
