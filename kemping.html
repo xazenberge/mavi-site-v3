@@ -28,7 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/v3.css">
+<script>try{var _s=localStorage.getItem('maviSeason');document.documentElement.dataset.season=(_s==='summer'?'summer':'winter');}catch(e){document.documentElement.dataset.season='winter';}</script>
+  <link rel="stylesheet" href="assets/css/v3.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Campground", "name": "Палаточная стоянка территории отдыха МаВи под Омском", "description": "Палаточная стоянка на территории отдыха МаВи в лесу в 25 км от Омска: место под свою палатку и аренда нашей палатки с матрасами и спальниками. Баня, бассейн, костровая зона.", "url": "https://mavivam.store/kemping.html", "image": "https://mavivam.store/assets/img/camping-tent-1.jpg", "telephone": "+7-993-790-35-53", "address": {"@type": "PostalAddress", "streetAddress": "4-я Полевая ул., 12", "addressLocality": "Усть-Заостровка", "addressRegion": "Омская область", "addressCountry": "RU"}, "offers": {"@type": "Offer", "name": "Место под палатку", "priceCurrency": "RUB", "price": "500", "description": "Место под свою палатку на сутки летом. Наша палатка с матрасами и спальниками — 2 500 ₽ за сутки."}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Когда работает палаточная стоянка?", "acceptedAnswer": {"@type": "Answer", "text": "Палаточная стоянка работает в тёплый сезон. Зимой приезжайте в купольный дом или на дневную баню с беседкой."}}, {"@type": "Question", "name": "Можно приехать со своей палаткой?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Место под свою палатку на территории — 500 ₽ за сутки."}}, {"@type": "Question", "name": "Есть ли палатки в аренду?", "acceptedAnswer": {"@type": "Answer", "text": "Да, у нас есть своя палатка с матрасами и спальниками — 2 500 ₽ за сутки летом."}}, {"@type": "Question", "name": "Что ещё есть для отдыха с палатками?", "acceptedAnswer": {"@type": "Answer", "text": "Костровая зона (200 ₽/час со своими дровами, 500 ₽/час с нашими), мангальная зона вместе с беседкой, баня на дровах и летний бассейн."}}, {"@type": "Question", "name": "Сколько человек можно привезти?", "acceptedAnswer": {"@type": "Answer", "text": "Компанию до 6 человек. Больше на территорию не размещаем."}}, {"@type": "Question", "name": "Можно с животными?", "acceptedAnswer": {"@type": "Answer", "text": "По согласованию: только на улице и когда нет других гостей."}}]}</script>
 </head>
@@ -45,7 +46,7 @@
   </div>
 </header>
 <div class="fullmenu" id="fullmenu" aria-hidden="true">
-  <nav aria-label="Меню сайта"><a href="index.html"><span>Главная</span><small>01</small></a><a href="kupol.html"><span>Купольный дом</span><small>02</small></a><a href="kemping.html"><span>Палатки летом</span><small>03</small></a><a href="banya.html"><span>Баня на дровах</span><small>04</small></a><a href="den-na-territorii.html"><span>День на территории</span><small>05</small></a><a href="index.html#ceny"><span>Цены</span><small>06</small></a><a href="index.html#foto"><span>Фото</span><small>07</small></a><a href="index.html#voprosy"><span>Вопросы</span><small>08</small></a><a href="index.html#kontakty"><span>Контакты</span><small>09</small></a></nav>
+  <nav aria-label="Меню сайта"><a href="index.html"><span>Главная</span></a><a href="kupol.html"><span>Купольный дом</span></a><a href="kemping.html"><span>Палатки летом</span></a><a href="banya.html"><span>Баня на дровах</span></a><a href="den-na-territorii.html"><span>День на территории</span></a><a href="index.html#ceny"><span>Цены</span></a><a href="index.html#foto"><span>Фото</span></a><a href="index.html#voprosy"><span>Вопросы</span></a><a href="index.html#kontakty"><span>Контакты</span></a></nav>
   <div class="fullmenu-foot">
     <span>25 км от Омска · Черлакский тракт · Усть-Заостровка</span>
     <span><a href="tel:+79937903553">+7 993 790-35-53</a> · <a href="https://t.me/MaViVaM_bot" target="_blank" rel="noopener">Телеграм</a></span>
@@ -59,6 +60,7 @@
       <p class="kicker">Палатки · только летом</p>
       <h1>ПАЛАТКИ<br><span class="hl-outline">В ЛЕСУ</span><span class="sr"> под Омском — только летом</span></h1>
       <p class="hero-lead">Летом — место под свою палатку или наша палатка с матрасами и спальниками. Баня на дровах, бассейн и костровая зона рядом. 25 км от Омска.</p>
+      <p data-season-show="winter" style="margin:0 0 20px;padding:12px 16px;border-radius:14px;background:rgba(232,111,58,.18);color:var(--ink);font-size:14px;line-height:1.5"><strong>Сейчас зима:</strong> палаточная стоянка не работает. Приезжайте в купольный дом или на баню на дровах — они круглый год.</p>
       <div class="hero-actions">
         <a class="btn btn-dark" href="index.html#booking">Выбрать даты <span class="arr">→</span></a>
         <a class="btn btn-outline" href="https://t.me/MaViVaM_bot" target="_blank" rel="noopener">Написать в Телеграм</a>
@@ -69,8 +71,12 @@
       <div class="sub-arch"><img src="assets/img/camping-tent-1.jpg" alt="Палатки на территории отдыха МаВи летом" width="800" height="1000"></div>
       <div class="hero-card sub-card">
         <span>Палатки · летом</span>
-        <b>от 500 ₽</b>
-        <small>сутки · наша палатка 2 500 ₽</small>
+        <b data-season-text data-winter="только летом" data-summer="от 500 ₽">от 500 ₽</b>
+        <small data-season-text data-winter="май–сентябрь" data-summer="сутки · наша палатка 2 500 ₽">сутки · наша палатка 2 500 ₽</small>
+      </div>
+      <div class="season-switch hero-season" role="group" aria-label="Время года">
+        <button class="season-btn active" type="button" data-season="winter" aria-pressed="true">Зима</button>
+        <button class="season-btn" type="button" data-season="summer" aria-pressed="false">Лето</button>
       </div>
     </div>
   </div>
@@ -80,7 +86,7 @@
 <section class="section">
   <div class="container">
     <div class="s-head s-title-row rv">
-      <div><p class="s-num">(01) Палатки летом</p><h2>ПАЛАТКИ<br><span class="hl-dark">В ЛЕСУ</span></h2></div>
+      <div><h2>ПАЛАТКИ<br><span class="hl-dark">В ЛЕСУ</span></h2></div>
       <p class="s-lead">Приезжайте летом со своей палаткой или возьмите нашу — с матрасами и спальниками. Вокруг гектар леса, рядом костровая зона, баня и бассейн.</p>
     </div>
     <div class="sub-cards">
@@ -93,21 +99,20 @@
 <section class="prices light">
   <div class="container prices-grid">
     <div class="prices-intro rv">
-      <p class="s-num">(02) Цены</p>
       <h2>СКОЛЬКО СТОИТ<br><span class="hl-dark">ПАЛАТОЧНЫЙ ОТДЫХ</span></h2>
       <p>Палаточная стоянка работает только летом.</p>
-      <div class="price-note-small">Компания — до 6 человек. Животные — по согласованию: только на улице и когда нет других гостей. Дрова можно привезти свои или купить у нас — 500 ₽ за вязанку.</div>
+      <div class="price-note-small">Компания — до 6 человек. Животные — по согласованию: только на улице и когда нет других гостей; в купольный дом с животными не пускаем. Дрова можно привезти свои или купить у нас — 500 ₽ за вязанку.</div>
     </div>
     <div class="price-list rv">
-      <details class="price-row" open><summary><span class="pr-num">01</span><span class="pr-name">Своя палатка<small>место на территории</small></span><span class="pr-val">500 ₽ / сутки</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Парковка и мангальная зона рядом. Мангальная зона — вместе с беседкой.</p></div></details>
-      <details class="price-row"><summary><span class="pr-num">02</span><span class="pr-name">Наша палатка<small>с матрасами и спальниками</small></span><span class="pr-val">2 500 ₽ / сутки</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Приехали налегке — всё уже готово.</p></div></details>
-      <details class="price-row"><summary><span class="pr-num">03</span><span class="pr-name">Костровая зона<small>час</small></span><span class="pr-val">200 / 500 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>200 ₽ — со своими дровами, 500 ₽ — с нашими.</p></div></details>
-      <details class="price-row"><summary><span class="pr-num">04</span><span class="pr-name">Баня и бассейн<small>рядом</small></span><span class="pr-val">от 600 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Баня на дровах 3 часа — 2 700 / 3 300 ₽. Бассейн летом — 400 / 600 ₽ за час с гостя (будни / выходные).</p></div></details>
+      <details class="price-row" open><summary><span class="pr-name">Своя палатка<small>место на территории</small></span><span class="pr-val">500 ₽ / сутки</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Парковка и мангальная зона рядом. Мангальная зона — вместе с беседкой.</p></div></details>
+      <details class="price-row"><summary><span class="pr-name">Наша палатка<small>с матрасами и спальниками</small></span><span class="pr-val">2 500 ₽ / сутки</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Приехали налегке — всё уже готово.</p></div></details>
+      <details class="price-row"><summary><span class="pr-name">Костровая зона<small>час</small></span><span class="pr-val">200 / 500 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>200 ₽ — со своими дровами, 500 ₽ — с нашими.</p></div></details>
+      <details class="price-row"><summary><span class="pr-name">Баня и бассейн<small>баня 3 часа / бассейн летом</small></span><span class="pr-val">от 2 700 / 400 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Баня на дровах 3 часа — 2 700 / 3 300 ₽. Бассейн летом — 400 / 600 ₽ за час с гостя (будни / выходные).</p></div></details>
     </div>
   </div>
 </section>
 <section class="rail-section">
-  <div class="container rail-head rv"><div><p class="s-num light">(03) Фото</p><h2>ПАЛАТКИ<br><span class="hl">ЛЕТОМ</span></h2></div><p class="rail-hint">Тяните в сторону</p></div>
+  <div class="container rail-head rv"><div><h2>ПАЛАТКИ<br><span class="hl">ЛЕТОМ</span></h2></div><p class="rail-hint">Тяните в сторону</p></div>
   <div class="rail">
     <figure class="rail-card w-l"><img src="assets/img/camping-tent-1.jpg" alt="Палатки на территории отдыха МаВи летом" loading="lazy"><figcaption>Палаточная стоянка <span>палатки</span></figcaption></figure>
     <figure class="rail-card w-m"><img src="assets/img/camping-tent-2.jpg" alt="Палаточная стоянка в лесу" loading="lazy"><figcaption>Место в лесу <span>палатки</span></figcaption></figure>
@@ -119,7 +124,6 @@
 <section class="faq-section">
   <div class="container faq-layout">
     <div class="faq-side rv">
-      <p class="s-num">Вопросы</p>
       <h2>ЧАСТЫЕ<br><span class="hl-dark">ВОПРОСЫ</span></h2>
       <p>Не нашли ответ? Напишите в Телеграм или позвоните — ответим в течение дня.</p>
       <div class="ask-card">
@@ -185,7 +189,7 @@
         <a href="https://yandex.ru/maps/org/mavi/45577528468/" target="_blank" rel="noopener">Открыть в Яндекс Картах →</a>
       </div>
     </div>
-    <div class="foot-word" aria-hidden="true">МаВи</div>
+        <div class="foot-word" aria-hidden="true">МаВи</div>
     <div class="foot-bottom">
       <span>© <span data-year>2026</span> МаВи — территория отдыха, Омская область</span>
       <span>Фото и видео — наши, сняты на территории МаВи</span>

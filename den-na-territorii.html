@@ -28,7 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/v3.css">
+<script>try{var _s=localStorage.getItem('maviSeason');document.documentElement.dataset.season=(_s==='summer'?'summer':'winter');}catch(e){document.documentElement.dataset.season='winter';}</script>
+  <link rel="stylesheet" href="assets/css/v3.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "День на территории МаВи — отдых на природе под Омском", "serviceType": "Загородный отдых на день", "description": "Дневной отдых в лесу в 25 км от Омска: баня на дровах, беседка с мангалом, костровая зона, квадроцикл, стрельба из лука, волейбол, бассейн летом.", "url": "https://mavivam.store/den-na-territorii.html", "image": "https://mavivam.store/assets/img/gazebo-mangal-evening.jpg", "provider": {"@type": "LocalBusiness", "name": "МаВи", "telephone": "+7-993-790-35-53"}, "offers": {"@type": "Offer", "priceCurrency": "RUB", "price": "9200", "description": "Пакет «День всё включено» — от 9 200 ₽ в будни зимой."}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Можно приехать на день, без ночёвки?", "acceptedAnswer": {"@type": "Answer", "text": "Да, это самый популярный формат: баня на 3 часа, беседка с мангалом, костровая зона, вечером — домой."}}, {"@type": "Question", "name": "Что входит в пакет «День всё включено»?", "acceptedAnswer": {"@type": "Answer", "text": "Беседка на 6 часов, дом днём, баня 3 часа, веник, дрова и чай. Без ночёвки. Зима: 9 200 ₽ будни, 13 000 ₽ выходные. Лето: 9 000 ₽ и 13 800 ₽."}}, {"@type": "Question", "name": "Сколько человек можно привезти на день?", "acceptedAnswer": {"@type": "Answer", "text": "Компанию до 6 человек."}}, {"@type": "Question", "name": "Чем можно заняться кроме бани?", "acceptedAnswer": {"@type": "Answer", "text": "Квадроцикл, стрельба из лука с обучением, волейбол, футбол, костровая зона, коптильня с казаном, прогулки по лесу. Летом — бассейн."}}, {"@type": "Question", "name": "Можно ли с детьми?", "acceptedAnswer": {"@type": "Answer", "text": "Да, дети — полноправные гости с 2 лет и оплачиваются как взрослые."}}, {"@type": "Question", "name": "Можно ли со своей едой и напитками?", "acceptedAnswer": {"@type": "Answer", "text": "Да, привозите продукты и напитки. Мангал, посуда и дрова — на месте."}}]}</script>
 </head>
@@ -45,7 +46,7 @@
   </div>
 </header>
 <div class="fullmenu" id="fullmenu" aria-hidden="true">
-  <nav aria-label="Меню сайта"><a href="index.html"><span>Главная</span><small>01</small></a><a href="kupol.html"><span>Купольный дом</span><small>02</small></a><a href="kemping.html"><span>Палатки летом</span><small>03</small></a><a href="banya.html"><span>Баня на дровах</span><small>04</small></a><a href="den-na-territorii.html"><span>День на территории</span><small>05</small></a><a href="index.html#ceny"><span>Цены</span><small>06</small></a><a href="index.html#foto"><span>Фото</span><small>07</small></a><a href="index.html#voprosy"><span>Вопросы</span><small>08</small></a><a href="index.html#kontakty"><span>Контакты</span><small>09</small></a></nav>
+  <nav aria-label="Меню сайта"><a href="index.html"><span>Главная</span></a><a href="kupol.html"><span>Купольный дом</span></a><a href="kemping.html"><span>Палатки летом</span></a><a href="banya.html"><span>Баня на дровах</span></a><a href="den-na-territorii.html"><span>День на территории</span></a><a href="index.html#ceny"><span>Цены</span></a><a href="index.html#foto"><span>Фото</span></a><a href="index.html#voprosy"><span>Вопросы</span></a><a href="index.html#kontakty"><span>Контакты</span></a></nav>
   <div class="fullmenu-foot">
     <span>25 км от Омска · Черлакский тракт · Усть-Заостровка</span>
     <span><a href="tel:+79937903553">+7 993 790-35-53</a> · <a href="https://t.me/MaViVaM_bot" target="_blank" rel="noopener">Телеграм</a></span>
@@ -66,11 +67,15 @@
       <ul class="hero-facts compact"><li><b>без ночёвки</b><span>баня + беседка + дом днём</span></li><li><b>до 6 гостей</b><span>в компании</span></li><li><b>6 часов</b><span>беседка включена</span></li></ul>
     </div>
     <div class="sub-visual">
-      <div class="sub-arch"><img src="assets/img/gazebo-mangal-evening.jpg" alt="Беседка с гирляндами и мангальная зона вечером" width="800" height="1000"></div>
+      <div class="sub-arch"><img src="assets/img/dome-gazebo-2.jpg" alt="Закрытая купольная беседка с мангальной зоной" width="800" height="1000"></div>
       <div class="hero-card sub-card">
         <span>Пакет «День всё включено»</span>
-        <b>от 9 200 ₽</b>
-        <small>будни · выходные 13 000 ₽</small>
+        <b data-season-text data-winter="от 9 200 ₽" data-summer="от 9 000 ₽">от 9 200 ₽</b>
+        <small data-season-text data-winter="будни · выходные 13 000 ₽" data-summer="будни · выходные 13 800 ₽">будни · выходные 13 000 ₽</small>
+      </div>
+      <div class="season-switch hero-season" role="group" aria-label="Время года">
+        <button class="season-btn active" type="button" data-season="winter" aria-pressed="true">Зима</button>
+        <button class="season-btn" type="button" data-season="summer" aria-pressed="false">Лето</button>
       </div>
     </div>
   </div>
@@ -80,11 +85,11 @@
 <section class="section">
   <div class="container">
     <div class="s-head s-title-row rv">
-      <div><p class="s-num">(01) День на территории</p><h2>ПРИЕХАЛИ ДНЁМ —<br><span class="hl-dark">ВЕЧЕРОМ ДОМА</span></h2></div>
+      <div><h2>ПРИЕХАЛИ ДНЁМ —<br><span class="hl-dark">ВЕЧЕРОМ ДОМА</span></h2></div>
       <p class="s-lead">Не обязательно оставаться на ночь. Баня на 3 часа, беседка с мангалом, костровая зона, квадроцикл или лук — и вы возвращаетесь отдохнувшим в тот же вечер.</p>
     </div>
     <div class="sub-cards">
-      <article class="sub-card-item rv"><img src="assets/img/dome-gazebo-1.jpg" alt="Закрытая купольная беседка с мангальной зоной" loading="lazy"><h3>Беседка и мангал</h3><p>Закрытая купольная беседка с большим столом. Зима: 3 часа — 600 / 800 ₽, 6 часов — 1 000 / 1 200 ₽, целый день (до 10 человек, мангал, дрова, вода) — 2 000 / 2 500 ₽. Лето: 300 / 500 ₽ в час.</p></article>
+      <article class="sub-card-item rv"><img src="assets/img/dome-new-interior.jpg" alt="Интерьер закрытой купольной беседки со столом" loading="lazy"><h3>Беседка и мангал</h3><p data-season-text data-winter="Закрытая купольная беседка с большим столом. Зимой: 3 часа — 600 / 800 ₽, 6 часов — 1 000 / 1 200 ₽, целый день (до 10 человек, мангал, дрова, вода) — 2 000 / 2 500 ₽." data-summer="Закрытая купольная беседка с большим столом. Летом — 300 / 500 ₽ в час, мангальная зона рядом.">Закрытая купольная беседка с большим столом. Зимой: 3 часа — 600 / 800 ₽, 6 часов — 1 000 / 1 200 ₽, целый день (до 10 человек, мангал, дрова, вода) — 2 000 / 2 500 ₽.</p></article>
       <article class="sub-card-item rv" data-d="1"><img src="assets/img/banya-inside.jpg" alt="Баня на дровах" loading="lazy"><h3>Баня на дровах</h3><p>3 часа — 2 700 ₽ в будни, 3 300 ₽ в выходные. До 6 человек, дрова включены.</p></article>
       <article class="sub-card-item rv" data-d="2"><img src="assets/img/fire-zone-benches.jpg" alt="Костровая зона с бревенчатыми креслами" loading="lazy"><h3>Костровая зона</h3><p>200 ₽ в час со своими дровами или 500 ₽ в час с нашими. Коптильня с казаном — 200 ₽ в час.</p></article>
       <article class="sub-card-item rv"><img src="assets/img/quad-bike-2.jpg" alt="Квадроцикл на территории" loading="lazy"><h3>Квадроцикл</h3><p>30 минут — 1 000 ₽ в будни, 1 200 ₽ в выходные. Только в тёплое время.</p></article>
@@ -96,23 +101,22 @@
 <section class="prices light">
   <div class="container prices-grid">
     <div class="prices-intro rv">
-      <p class="s-num">(02) Пакет и цены</p>
       <h2>«ДЕНЬ ВСЁ ВКЛЮЧЕНО»<br><span class="hl-dark">БЕЗ НОЧЁВКИ</span></h2>
       <p>Беседка на 6 часов + дом днём + баня 3 часа + веник + дрова + чай.</p>
       <div class="price-note-small">Тем, кто уже был у нас и оставлял отзыв, — −30 % на пакет. Скидка не складывается с другими. Веник, уборку и банщика заказывайте заранее — хотя бы за 3 дня; чайного мастера — хотя бы за день.</div>
     </div>
     <div class="price-list rv">
-      <details class="price-row" open><summary><span class="pr-num">01</span><span class="pr-name">Зима, будни<small>воскресенье — четверг</small></span><span class="pr-val">9 200 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Беседка 6 ч, дом днём, баня 3 ч, веник, дрова, чай. Своим гостям (оставляли отзыв) — 6 440 ₽.</p></div></details>
-      <details class="price-row"><summary><span class="pr-num">02</span><span class="pr-name">Зима, выходные<small>пятница и суббота</small></span><span class="pr-val">13 000 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Своим гостям (оставляли отзыв) — 9 100 ₽.</p></div></details>
-      <details class="price-row"><summary><span class="pr-num">03</span><span class="pr-name">Лето, будни<small>тёплый сезон</small></span><span class="pr-val">9 000 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Своим гостям — 6 300 ₽. Бассейн по желанию — 600 ₽ за час с гостя.</p></div></details>
-      <details class="price-row"><summary><span class="pr-num">04</span><span class="pr-name">Лето, выходные<small>тёплый сезон</small></span><span class="pr-val">13 800 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Своим гостям — 9 660 ₽.</p></div></details>
+      <details class="price-row" open data-season-show="winter"><summary><span class="pr-name">Зима, будни<small>воскресенье — четверг</small></span><span class="pr-val">9 200 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Беседка 6 ч, дом днём, баня 3 ч, веник, дрова, чай. Своим гостям (оставляли отзыв) — 6 440 ₽.</p></div></details>
+      <details class="price-row" data-season-show="winter"><summary><span class="pr-name">Зима, выходные<small>пятница и суббота</small></span><span class="pr-val">13 000 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Своим гостям (оставляли отзыв) — 9 100 ₽.</p></div></details>
+      <details class="price-row" data-season-show="summer"><summary><span class="pr-name">Лето, будни<small>тёплый сезон</small></span><span class="pr-val">9 000 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Своим гостям — 6 300 ₽. Бассейн по желанию — 600 ₽ за час с гостя.</p></div></details>
+      <details class="price-row" data-season-show="summer"><summary><span class="pr-name">Лето, выходные<small>тёплый сезон</small></span><span class="pr-val">13 800 ₽</span><span class="pr-plus"></span></summary><div class="pr-body"><p>Своим гостям — 9 660 ₽.</p></div></details>
     </div>
   </div>
 </section>
 <section class="rail-section">
-  <div class="container rail-head rv"><div><p class="s-num light">(03) Фото</p><h2>ДЕНЬ<br><span class="hl">НА ТЕРРИТОРИИ</span></h2></div><p class="rail-hint">Тяните в сторону</p></div>
+  <div class="container rail-head rv"><div><h2>ДЕНЬ<br><span class="hl">НА ТЕРРИТОРИИ</span></h2></div><p class="rail-hint">Тяните в сторону</p></div>
   <div class="rail">
-    <figure class="rail-card w-l"><img src="assets/img/gazebo-mangal-evening.jpg" alt="Беседка с гирляндами и мангальная зона вечером" loading="lazy"><figcaption>Беседка и мангал <span>беседка</span></figcaption></figure>
+    <figure class="rail-card w-l"><img src="assets/img/dome-gazebo-2.jpg" alt="Закрытая купольная беседка с мангальной зоной" loading="lazy"><figcaption>Купольная беседка и мангал <span>беседка</span></figcaption></figure>
     <figure class="rail-card w-m"><img src="assets/img/fire-zone-benches.jpg" alt="Костровая зона с бревенчатыми креслами" loading="lazy"><figcaption>Костровая зона <span>территория</span></figcaption></figure>
     <figure class="rail-card w-m"><img src="assets/img/quad-bike-2.jpg" alt="Квадроцикл на территории" loading="lazy"><figcaption>Квадроцикл <span>активности</span></figcaption></figure>
     <figure class="rail-card w-m"><img src="assets/img/meadow-games.jpg" alt="Игры на лугу" loading="lazy"><figcaption>Луг и игры <span>территория</span></figcaption></figure>
@@ -122,7 +126,6 @@
 <section class="faq-section">
   <div class="container faq-layout">
     <div class="faq-side rv">
-      <p class="s-num">Вопросы</p>
       <h2>ЧАСТЫЕ<br><span class="hl-dark">ВОПРОСЫ</span></h2>
       <p>Не нашли ответ? Напишите в Телеграм или позвоните — ответим в течение дня.</p>
       <div class="ask-card">
@@ -188,7 +191,7 @@
         <a href="https://yandex.ru/maps/org/mavi/45577528468/" target="_blank" rel="noopener">Открыть в Яндекс Картах →</a>
       </div>
     </div>
-    <div class="foot-word" aria-hidden="true">МаВи</div>
+        <div class="foot-word" aria-hidden="true">МаВи</div>
     <div class="foot-bottom">
       <span>© <span data-year>2026</span> МаВи — территория отдыха, Омская область</span>
       <span>Фото и видео — наши, сняты на территории МаВи</span>
