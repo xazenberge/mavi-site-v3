@@ -4,6 +4,64 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
+  /* ---------- Заявки с сайта ---------- */
+  const SITE_BOOKING_ENDPOINT = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.protocol === 'file:')
+    ? 'http://127.0.0.1:8765/api/site-booking'
+    : 'https://mavi-pult.tailc00853.ts.net/api/site-booking';
+  const digitsOf = (v) => String(v || '').replace(/\D/g, '');
+  function formatPhone(v) {
+    let d = digitsOf(v);
+    if (!d) return '';
+    if (d[0] === '8') d = '7' + d.slice(1);
+    if (d[0] !== '7') d = '7' + d;
+    d = d.slice(0, 11);
+    let out = '+7';
+    if (d.length > 1) out += ' ' + d.slice(1, 4);
+    if (d.length > 4) out += '-' + d.slice(4, 7);
+    if (d.length > 7) out += '-' + d.slice(7, 9);
+    if (d.length > 9) out += '-' + d.slice(9, 11);
+    return out;
+  }
+  function phoneValid(v) {
+    const d = digitsOf(v);
+    return d.length === 11 && (d[0] === '7' || d[0] === '8');
+  }
+  function attachPhoneMask(input) {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const d = digitsOf(input.value);
+      input.value = d ? formatPhone(input.value) : '';
+      input.classList.remove('invalid');
+      input.removeAttribute('aria-invalid');
+    });
+    input.addEventListener('focus', () => { if (!input.value) input.value = '+7 '; });
+    input.addEventListener('blur', () => { if (digitsOf(input.value).length <= 1) input.value = ''; });
+  }
+  async function postSiteBooking(payload) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      let res;
+      try {
+        res = await fetch(SITE_BOOKING_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal,
+          mode: 'cors',
+          credentials: 'omit',
+        });
+      } catch (e) {
+        throw new Error('нет связи с сервером заявок');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || 'сервер не принял заявку');
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /* ---------- Шапка ---------- */
   const header = $('#header');
   if (header) {
@@ -40,15 +98,45 @@
     rvs.forEach((el) => el.classList.add('in'));
   }
 
-  /* ---------- Переключатель «Зима / Лето» ---------- */
-  const seasonBtns = $$('.season-btn');
-  const seasonPanels = $$('.season-panel');
-  seasonBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const s = btn.dataset.season;
-      seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      seasonPanels.forEach((p) => p.classList.toggle('active', p.dataset.season === s));
+  /* ---------- Переключатель «Зима / Лето» на всём сайте ---------- */
+  const SEASON_KEY = 'maviSeason';
+  function readSeason() {
+    try {
+      const s = localStorage.getItem(SEASON_KEY);
+      return s === 'summer' ? 'summer' : 'winter';
+    } catch (e) { return 'winter'; }
+  }
+  function applySeason(season, persist) {
+    if (season !== 'summer') season = 'winter';
+    document.documentElement.dataset.season = season;
+    $$('.season-btn').forEach((b) => {
+      const on = b.dataset.season === season;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    $$('.season-panel').forEach((p) => p.classList.toggle('active', p.dataset.season === season));
+    $$('[data-season-text]').forEach((el) => {
+      const val = el.dataset[season];
+      if (typeof val === 'string') el.textContent = val;
+    });
+    $$('[data-season-show]').forEach((el) => {
+      const show = String(el.dataset.seasonShow || '').split(/\s+/).includes(season);
+      el.hidden = !show;
+      el.style.display = show ? '' : 'none';
+    });
+    $$('img[data-winter-src][data-summer-src]').forEach((img) => {
+      const src = season === 'summer' ? img.dataset.summerSrc : img.dataset.winterSrc;
+      const alt = season === 'summer' ? (img.dataset.summerAlt || img.alt) : (img.dataset.winterAlt || img.alt);
+      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+      if (alt) img.setAttribute('alt', alt);
+    });
+    if (persist) {
+      try { localStorage.setItem(SEASON_KEY, season); } catch (e) {}
+    }
+  }
+  applySeason(readSeason(), false);
+  $$('.season-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applySeason(btn.dataset.season, true));
   });
 
   /* ---------- Горизонтальная лента + лайтбокс ---------- */
@@ -181,7 +269,20 @@
 
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const BUSY = new Set();
-    // Занятых дат сейчас нет — все свободны (решение владельца 16.12.2026)
+    // Занятые даты приходят из assets/data/bookings.json (единый источник: пульт/Авито).
+    // Если файл недоступен — календарь работает как раньше (все даты свободны).
+    fetch('assets/data/bookings.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.busy)) return;
+        data.busy.forEach((b) => {
+          if (!b || !b.from || !b.to) return;
+          for (let d = parseKey(b.from); d < parseKey(b.to); d = addDays(d, 1)) BUSY.add(keyOf(d));
+        });
+        renderCalendar();
+        updateSummary('');
+      })
+      .catch(() => {});
     const PRICE_OVERRIDES = new Map();
     const setRange = (from, to, price) => {
       for (let d = parseKey(from); d <= parseKey(to); d = addDays(d, 1)) PRICE_OVERRIDES.set(keyOf(d), price);
@@ -233,8 +334,11 @@
       months: $('#calMonths'), prev: $('#calPrev'), next: $('#calNext'),
       startEl: $('#bsStart'), endEl: $('#bsEnd'), totalEl: $('#bsTotal'), nightsEl: $('#bsNights'),
       format: $('#bsFormat'), guestsMinus: $('#guestsMinus'), guestsPlus: $('#guestsPlus'), guestsVal: $('#guestsVal'),
-      name: $('#bsName'), submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
+      name: $('#bsName'), tel: $('#bsTel'), website: $('#bsWebsite'),
+      submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
+      fallback: $('#bsTgFallback'), fallbackNote: $('#bsFallbackNote'),
     };
+    attachPhoneMask(els.tel);
     let guests = 2;
 
     function renderMonth(base, node) {
@@ -306,6 +410,7 @@
         els.totalEl.textContent = fmt === 'camping' ? 'от 500 ₽' : '—';
       }
       if (els.hint) els.hint.textContent = message || '';
+      updateTgFallback();
     }
 
     calRoot.addEventListener('click', (e) => {
@@ -336,7 +441,7 @@
     els.next.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCalendar(); });
 
     if (els.guestsMinus && els.guestsPlus) {
-      const upd = () => { els.guestsVal.textContent = guests + ' ' + (guests === 1 ? 'гость' : (guests < 5 ? 'гостя' : 'гостей')); };
+      const upd = () => { els.guestsVal.textContent = guests + ' ' + (guests === 1 ? 'гость' : (guests < 5 ? 'гостя' : 'гостей')); updateTgFallback(); };
       els.guestsMinus.addEventListener('click', () => { guests = Math.max(1, guests - 1); upd(); });
       els.guestsPlus.addEventListener('click', () => { guests = Math.min(6, guests + 1); upd(); });
       upd();
@@ -352,19 +457,80 @@
       lines.push('Гостей: ' + guests);
       if (els.totalEl.textContent !== '—' && els.totalEl.textContent !== 'уточним') lines.push('Предварительная стоимость: ' + els.totalEl.textContent);
       const name = els.name && els.name.value.trim();
-      if (name) lines.push('Меня зовут: ' + name);
+      if (name) lines.push('Имя: ' + name);
+      const phone = els.tel && els.tel.value.trim();
+      if (phone) lines.push('Телефон: ' + phone);
       return lines.join('\n');
     }
 
-    els.submit.addEventListener('click', () => {
+    function updateTgFallback() {
+      if (els.fallback) {
+        els.fallback.href = 'https://t.me/MaViVaM_bot?text=' + encodeURIComponent(buildMessage());
+      }
+    }
+
+    function buildPayload() {
+      const opt = els.format && els.format.options[els.format.selectedIndex];
+      const totalText = els.totalEl.textContent;
+      return {
+        kind: 'booking',
+        name: (els.name && els.name.value.trim()) || '',
+        phone: (els.tel && els.tel.value.trim()) || '',
+        format: els.format ? els.format.value : '',
+        formatLabel: opt ? opt.text : '',
+        dates: start ? fmtFull(start) + (end ? ' — ' + fmtFull(end) : '') : '',
+        checkin: start ? keyOf(start) : '',
+        checkout: end ? keyOf(end) : '',
+        nights: nightsCount() ? String(nightsCount()) : '',
+        guests: String(guests),
+        total: (totalText !== '—' && totalText !== 'уточним') ? totalText : '',
+        page: location.origin + location.pathname + '#booking',
+        website: (els.website && els.website.value) || '',
+      };
+    }
+
+    els.submit.addEventListener('click', async () => {
       if (!start || !end) {
         updateSummary('Сначала выберите дату заезда и выезда в календаре.');
         calRoot.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
-      updateSummary('Открыли Телеграм — нажмите «Отправить» в чате, чтобы мы получили заявку.');
+      const name = (els.name && els.name.value.trim()) || '';
+      if (!name) {
+        if (els.fallbackNote) els.fallbackNote.classList.remove('urgent');
+        updateSummary('Укажите имя.');
+        if (els.name) { els.name.classList.add('invalid'); els.name.focus(); }
+        return;
+      }
+      if (els.name) els.name.classList.remove('invalid');
+      const phone = (els.tel && els.tel.value.trim()) || '';
+      if (!phoneValid(phone)) {
+        if (els.tel) { els.tel.classList.add('invalid'); els.tel.setAttribute('aria-invalid', 'true'); els.tel.focus(); }
+        updateSummary('Укажите телефон в формате +7 ___-___-__.');
+        return;
+      }
+      if (els.tel) { els.tel.classList.remove('invalid'); els.tel.removeAttribute('aria-invalid'); }
+      const originalHtml = els.submit.innerHTML;
+      els.submit.disabled = true;
+      els.submit.style.opacity = '.7';
+      if (els.fallbackNote) els.fallbackNote.classList.remove('urgent');
+      updateSummary('Отправляем заявку…');
+      try {
+        const res = await postSiteBooking(buildPayload());
+        updateSummary('Заявка отправлена! Мы получили ваш телефон и свяжемся в течение дня.' + (res && res.id ? ' Номер заявки: ' + res.id + '.' : ''));
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'нет связи';
+        updateSummary('Не получилось отправить с сайта (' + msg + '). Откройте Телеграм с готовым текстом — ссылка ниже.');
+        if (els.fallbackNote) els.fallbackNote.classList.add('urgent');
+        updateTgFallback();
+      } finally {
+        els.submit.disabled = false;
+        els.submit.style.opacity = '';
+        els.submit.innerHTML = originalHtml;
+      }
     });
+    if (els.name) els.name.addEventListener('input', () => { els.name.classList.remove('invalid'); updateTgFallback(); });
+    if (els.tel) els.tel.addEventListener('input', updateTgFallback);
 
     if (els.phone) {
       els.phone.addEventListener('click', () => {
@@ -383,22 +549,85 @@
   if (qForm) {
     const qText = $('#qText', qForm);
     const qName = $('#qName', qForm);
+    const qTel = $('#qTel', qForm);
+    const qWebsite = $('#qWebsite', qForm);
+    const qHint = $('#qHint', qForm);
+    const qStatus = $('#qStatus', qForm);
+    const qFallback = $('#qTgFallback', qForm);
     const chips = $$('.ask-chip', qForm);
+    attachPhoneMask(qTel);
+    function questionFallbackUrl(question) {
+      const lines = ['Вопрос с сайта МаВи', ''];
+      const name = qName && qName.value.trim();
+      const phone = qTel && qTel.value.trim();
+      if (name) lines.push('Имя: ' + name);
+      if (phone) lines.push('Телефон: ' + phone);
+      lines.push(question || '');
+      return 'https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n'));
+    }
+    function updateQuestionFallback() {
+      if (qFallback) qFallback.href = questionFallbackUrl((qText && qText.value.trim()) || '');
+    }
+    function setQuestionHint(text, fallback) {
+      if (!qStatus) return;
+      qStatus.textContent = text + (fallback ? ' ' : '');
+      if (fallback) {
+        const a = document.createElement('a');
+        a.href = questionFallbackUrl((qText && qText.value.trim()) || '');
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Открыть Телеграм с вопросом';
+        qStatus.appendChild(a);
+        qStatus.appendChild(document.createTextNode('.'));
+      }
+    }
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
         chips.forEach((c) => c.classList.toggle('active', c === chip));
-        if (qText) { qText.value = chip.dataset.question || chip.textContent; qText.focus(); }
+        if (qText) { qText.value = chip.dataset.question || chip.textContent; qText.focus(); updateQuestionFallback(); }
       });
     });
-    qForm.addEventListener('submit', (e) => {
+    if (qText) qText.addEventListener('input', updateQuestionFallback);
+    if (qName) qName.addEventListener('input', () => { qName.classList.remove('invalid'); updateQuestionFallback(); });
+    if (qTel) qTel.addEventListener('input', updateQuestionFallback);
+    updateQuestionFallback();
+    qForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const question = (qText && qText.value.trim()) || '';
-      if (!question) { if (qText) { qText.focus(); qText.placeholder = 'Напишите вопрос, например: свободны ли даты на выходные?'; } return; }
-      const lines = ['Вопрос с сайта МаВи', ''];
-      const name = qName && qName.value.trim();
-      if (name) lines.push('Имя: ' + name);
-      lines.push(question);
-      window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      if (!question) { setQuestionHint('Напишите вопрос, например: свободны ли даты на выходные?'); if (qText) { qText.focus(); qText.placeholder = 'Напишите вопрос, например: свободны ли даты на выходные?'; } return; }
+      const name = (qName && qName.value.trim()) || '';
+      if (!name) {
+        if (qName) { qName.classList.add('invalid'); qName.setAttribute('aria-invalid', 'true'); qName.focus(); }
+        setQuestionHint('Укажите имя.');
+        return;
+      }
+      qName.classList.remove('invalid'); qName.removeAttribute('aria-invalid');
+      const phone = (qTel && qTel.value.trim()) || '';
+      if (!phoneValid(phone)) {
+        if (qTel) { qTel.classList.add('invalid'); qTel.setAttribute('aria-invalid', 'true'); qTel.focus(); }
+        setQuestionHint('Укажите телефон в формате +7 ___-___-__.');
+        return;
+      }
+      qTel.classList.remove('invalid'); qTel.removeAttribute('aria-invalid');
+      const submitBtn = qForm.querySelector('button[type="submit"]');
+      const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.style.opacity = '.7'; }
+      setQuestionHint('Отправляем вопрос…');
+      try {
+        await postSiteBooking({
+          kind: 'question',
+          name: name,
+          phone: phone,
+          question: question,
+          page: location.origin + location.pathname + '#voprosy',
+          website: (qWebsite && qWebsite.value) || '',
+        });
+        setQuestionHint('Вопрос отправлен! Мы получили ваш телефон и ответим в течение дня.');
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'нет связи';
+        setQuestionHint('Не получилось отправить с сайта (' + msg + ').', true);
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = ''; submitBtn.innerHTML = originalHtml; }
+      }
     });
   }
 
