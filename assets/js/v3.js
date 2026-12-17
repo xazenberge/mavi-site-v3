@@ -40,15 +40,45 @@
     rvs.forEach((el) => el.classList.add('in'));
   }
 
-  /* ---------- Переключатель «Зима / Лето» ---------- */
-  const seasonBtns = $$('.season-btn');
-  const seasonPanels = $$('.season-panel');
-  seasonBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const s = btn.dataset.season;
-      seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      seasonPanels.forEach((p) => p.classList.toggle('active', p.dataset.season === s));
+  /* ---------- Переключатель «Зима / Лето» на всём сайте ---------- */
+  const SEASON_KEY = 'maviSeason';
+  function readSeason() {
+    try {
+      const s = localStorage.getItem(SEASON_KEY);
+      return s === 'summer' ? 'summer' : 'winter';
+    } catch (e) { return 'winter'; }
+  }
+  function applySeason(season, persist) {
+    if (season !== 'summer') season = 'winter';
+    document.documentElement.dataset.season = season;
+    $$('.season-btn').forEach((b) => {
+      const on = b.dataset.season === season;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    $$('.season-panel').forEach((p) => p.classList.toggle('active', p.dataset.season === season));
+    $$('[data-season-text]').forEach((el) => {
+      const val = el.dataset[season];
+      if (typeof val === 'string') el.textContent = val;
+    });
+    $$('[data-season-show]').forEach((el) => {
+      const show = String(el.dataset.seasonShow || '').split(/\s+/).includes(season);
+      el.hidden = !show;
+      el.style.display = show ? '' : 'none';
+    });
+    $$('img[data-winter-src][data-summer-src]').forEach((img) => {
+      const src = season === 'summer' ? img.dataset.summerSrc : img.dataset.winterSrc;
+      const alt = season === 'summer' ? (img.dataset.summerAlt || img.alt) : (img.dataset.winterAlt || img.alt);
+      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+      if (alt) img.setAttribute('alt', alt);
+    });
+    if (persist) {
+      try { localStorage.setItem(SEASON_KEY, season); } catch (e) {}
+    }
+  }
+  applySeason(readSeason(), false);
+  $$('.season-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applySeason(btn.dataset.season, true));
   });
 
   /* ---------- Горизонтальная лента + лайтбокс ---------- */
@@ -181,6 +211,7 @@
 
     const SITE_PULT = 'https://mavi-pult.tailc00853.ts.net';
     const TELEGRAM_BOT = 'https://t.me/MaViVaM_bot';
+    const SITE_MAX = 'https://max.ru/join/NVtofyQAPu3kRfwmH_9f9smuQFJgvzJGZ2PglZ9RyG0';
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const BUSY = new Set();
     // Занятые даты подтягиваются из пульта броней (/api/site-busy)
@@ -235,7 +266,7 @@
       months: $('#calMonths'), prev: $('#calPrev'), next: $('#calNext'),
       startEl: $('#bsStart'), endEl: $('#bsEnd'), totalEl: $('#bsTotal'), nightsEl: $('#bsNights'),
       format: $('#bsFormat'), guestsMinus: $('#guestsMinus'), guestsPlus: $('#guestsPlus'), guestsVal: $('#guestsVal'),
-      name: $('#bsName'), phoneInput: $('#bsPhoneInput'), submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
+      name: $('#bsName'), phoneInput: $('#bsPhoneInput'), contact: $('#bsContact'), submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
     };
     let guests = 2;
 
@@ -357,7 +388,16 @@
       if (name) lines.push('Меня зовут: ' + name);
       const phone = els.phoneInput && els.phoneInput.value.trim();
       if (phone) lines.push('Телефон: ' + phone);
+      const contact = els.contact && els.contact.options[els.contact.selectedIndex];
+      if (contact) lines.push('Как удобно связаться: ' + contact.text);
       return lines.join('\n');
+    }
+
+    function contactInfo() {
+      const sel = els.contact;
+      const value = sel ? sel.value : 'telegram';
+      const label = (sel && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex].text : 'Telegram';
+      return { value: value, label: label };
     }
 
     function loadBusy() {
@@ -399,10 +439,13 @@
       }
       const opt = els.format && els.format.options[els.format.selectedIndex];
       const nights = nightsCount();
+      const contact = contactInfo();
       const payload = {
         kind: 'booking',
         name: (els.name && els.name.value.trim()) || 'Гость с сайта',
         phone: phone,
+        contactMethod: contact.value,
+        contactLabel: contact.label,
         format: els.format ? els.format.value : '',
         formatLabel: opt ? opt.text : '',
         dates: fmtFull(start) + ' — ' + fmtFull(end),
@@ -420,8 +463,15 @@
           body: JSON.stringify(payload), keepalive: true
         }).catch(() => {});
       } catch (e) {}
-      window.open(TELEGRAM_BOT + '?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
-      updateSummary('Заявка отправлена. Открыли Телеграм — нажмите «Отправить» в чате, чтобы мы получили её быстрее.');
+      if (contact.value === 'telegram') {
+        window.open(TELEGRAM_BOT + '?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
+        updateSummary('Заявка отправлена. Открыли Telegram — нажмите «Отправить» в чате, чтобы мы получили её быстрее.');
+      } else if (contact.value === 'max') {
+        window.open(SITE_MAX, '_blank', 'noopener');
+        updateSummary('Заявка отправлена. Открыли MAX — отправьте нам свой номер в чате «МаВи — гости», чтобы мы продолжили переписку.');
+      } else {
+        updateSummary('Заявка отправлена. Мы перезвоним вам на указанный номер.');
+      }
     });
 
     if (els.phone) {
@@ -445,6 +495,7 @@
     const qText = $('#qText', qForm);
     const qName = $('#qName', qForm);
     const qPhone = $('#qPhone', qForm);
+    const qContact = $('#qContact', qForm);
     const chips = $$('.ask-chip', qForm);
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -463,18 +514,26 @@
         return;
       }
       const name = (qName && qName.value.trim()) || 'Гость с сайта';
+      const cSel = qContact;
+      const contactValue = cSel ? cSel.value : 'telegram';
+      const contactLabel = (cSel && cSel.options[cSel.selectedIndex]) ? cSel.options[cSel.selectedIndex].text : 'Telegram';
       const lines = ['Вопрос с сайта МаВи', ''];
       if (name && qName && qName.value.trim()) lines.push('Имя: ' + name);
       if (phone) lines.push('Телефон: ' + phone);
+      lines.push('Как удобно связаться: ' + contactLabel);
       lines.push(question);
       try {
         fetch(SITE_PULT + '/api/site-booking', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ kind: 'question', name: name, phone: phone, question: question, page: location.href }),
+          body: JSON.stringify({ kind: 'question', name: name, phone: phone, question: question, contactMethod: contactValue, contactLabel: contactLabel, page: location.href }),
           keepalive: true
         }).catch(() => {});
       } catch (e) {}
-      window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      if (contactValue === 'telegram') {
+        window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      } else if (contactValue === 'max') {
+        window.open(SITE_MAX, '_blank', 'noopener');
+      }
     });
   }
 
