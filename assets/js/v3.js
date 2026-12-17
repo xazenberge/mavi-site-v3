@@ -264,7 +264,7 @@
 
     const els = {
       months: $('#calMonths'), prev: $('#calPrev'), next: $('#calNext'),
-      startEl: $('#bsStart'), endEl: $('#bsEnd'), totalEl: $('#bsTotal'), nightsEl: $('#bsNights'),
+      startEl: $('#bsStart'), endEl: $('#bsEnd'),
       format: $('#bsFormat'), guestsMinus: $('#guestsMinus'), guestsPlus: $('#guestsPlus'), guestsVal: $('#guestsVal'),
       name: $('#bsName'), phoneInput: $('#bsPhoneInput'), contact: $('#bsContact'), submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
     };
@@ -328,15 +328,9 @@
       els.endEl.textContent = end ? fmtFull(end) : 'выберите дату';
       const nights = nightsCount();
       const fmt = els.format ? els.format.value : 'dome-night';
-      els.nightsEl.textContent = nights > 0 ? nights + ' ' + (nights === 1 ? 'ночь' : (nights < 5 ? 'ночи' : 'ночей')) : '—';
       if (nights > 0 && fmt === 'dome-night') {
         const calc = stayCalc(start, end);
-        els.totalEl.textContent = fmtMoney(calc.total);
         if (!message && calc.discount > 0) message = 'Вторая ночь дешевле — скидка ' + fmtMoney(calc.discount) + '.';
-      } else if (nights > 0) {
-        els.totalEl.textContent = 'уточним';
-      } else {
-        els.totalEl.textContent = fmt === 'camping' ? 'от 500 ₽' : '—';
       }
       if (els.hint) els.hint.textContent = message || '';
     }
@@ -383,7 +377,7 @@
       lines.push('Даты: ' + (start ? fmtFull(start) : 'не выбраны') + (end ? ' — ' + fmtFull(end) : ''));
       if (start && end) lines.push('Ночей: ' + nightsCount());
       lines.push('Гостей: ' + guests);
-      if (els.totalEl.textContent !== '—' && els.totalEl.textContent !== 'уточним') lines.push('Предварительная стоимость: ' + els.totalEl.textContent);
+      if (start && end && els.format && els.format.value === 'dome-night') lines.push('Предварительная стоимость: ' + fmtMoney(stayCalc(start, end).total));
       const name = els.name && els.name.value.trim();
       if (name) lines.push('Меня зовут: ' + name);
       const phone = els.phoneInput && els.phoneInput.value.trim();
@@ -451,7 +445,7 @@
         dates: fmtFull(start) + ' — ' + fmtFull(end),
         nights: String(nights),
         guests: String(guests),
-        total: (els.totalEl.textContent && els.totalEl.textContent !== '—' && els.totalEl.textContent !== 'уточним') ? els.totalEl.textContent : '',
+        total: (start && end && els.format && els.format.value === 'dome-night') ? fmtMoney(stayCalc(start, end).total) : '',
         checkin: keyOf(start),
         checkout: keyOf(end),
         unit: 'dome',

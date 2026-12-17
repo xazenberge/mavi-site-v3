@@ -742,7 +742,7 @@ html[data-season="winter"] .mobile-bar{background:rgba(15,26,36,.92)}
 html[data-season="summer"] .mobile-bar{background:rgba(42,30,19,.92)}
 
 /* Компактный переключатель сезона в шапке */
-.hero-season{position:absolute;top:16px;right:16px;z-index:5;padding:4px;background:rgba(255,255,255,.86);border:1px solid rgba(15,26,36,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(15,26,36,.12)}
+.hero-season{position:absolute;top:16px;left:16px;right:auto;z-index:5;padding:4px;background:rgba(255,255,255,.86);border:1px solid rgba(15,26,36,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(15,26,36,.12)}
 .hero-season .season-btn{padding:8px 16px;font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--ink)}
 .hero-season .season-btn.active{background:var(--ink);color:var(--lime)}
 .header-season{margin-left:4px;margin-right:auto;padding:3px;background:rgba(15,26,36,.07);border:1px solid var(--line);flex:none}
