@@ -635,8 +635,6 @@ html[data-season="summer"] .site-footer{background:#1d130b}
   .hero{padding-top:120px}
   .hero-grid{grid-template-columns:1fr}
   .hero-visual{min-height:0;max-width:520px;margin:0 auto;width:100%}
-  .hero-season{right:auto;left:12px;top:12px;padding:5px}
-  .hero-season .season-btn{padding:10px 18px;font-size:15px}
   .hero-arch{width:100%;aspect-ratio:4/4.6}
   .hero-word{bottom:-2vw}
   .spin-badge{left:0}
@@ -747,6 +745,10 @@ html[data-season="summer"] .mobile-bar{background:rgba(42,30,19,.92)}
 .hero-season{position:absolute;top:24px;left:auto;right:calc(100% + 20px);z-index:5;padding:8px;background:rgba(255,255,255,.86);border:1px solid rgba(15,26,36,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(15,26,36,.12)}
 .hero-season .season-btn{padding:16px 32px;font-family:var(--body);font-weight:700;font-size:24px;letter-spacing:.04em;color:var(--ink);white-space:nowrap}
 .hero-season .season-btn.active{background:var(--ink);color:var(--lime)}
+@media (max-width:900px){
+  .hero-visual .hero-season{right:auto;left:12px;top:12px;padding:5px}
+  .hero-visual .hero-season .season-btn{padding:10px 18px;font-size:15px}
+}
 .header-season{margin-left:4px;margin-right:auto;padding:3px;background:rgba(15,26,36,.07);border:1px solid var(--line);flex:none}
 .header-season .season-btn{padding:6px 12px;font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.05em;color:var(--ink)}
 .header-season .season-btn.active{background:var(--ink);color:var(--lime)}
