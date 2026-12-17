@@ -179,9 +179,11 @@
     const fmtFull = (d) => d.getDate() + ' ' + MONTHS_GEN[d.getMonth()] + ' ' + d.getFullYear();
     const fmtMoney = (n) => n.toLocaleString('ru-RU') + ' ₽';
 
+    const SITE_PULT = 'https://mavi-pult.tailc00853.ts.net';
+    const TELEGRAM_BOT = 'https://t.me/MaViVaM_bot';
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const BUSY = new Set();
-    // Занятых дат сейчас нет — все свободны (решение владельца 16.12.2026)
+    // Занятые даты подтягиваются из пульта броней (/api/site-busy)
     const PRICE_OVERRIDES = new Map();
     const setRange = (from, to, price) => {
       for (let d = parseKey(from); d <= parseKey(to); d = addDays(d, 1)) PRICE_OVERRIDES.set(keyOf(d), price);
@@ -233,7 +235,7 @@
       months: $('#calMonths'), prev: $('#calPrev'), next: $('#calNext'),
       startEl: $('#bsStart'), endEl: $('#bsEnd'), totalEl: $('#bsTotal'), nightsEl: $('#bsNights'),
       format: $('#bsFormat'), guestsMinus: $('#guestsMinus'), guestsPlus: $('#guestsPlus'), guestsVal: $('#guestsVal'),
-      name: $('#bsName'), submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
+      name: $('#bsName'), phoneInput: $('#bsPhoneInput'), submit: $('#bsSubmit'), hint: $('#bsHint'), phone: $('#bsPhone'),
     };
     let guests = 2;
 
@@ -353,7 +355,33 @@
       if (els.totalEl.textContent !== '—' && els.totalEl.textContent !== 'уточним') lines.push('Предварительная стоимость: ' + els.totalEl.textContent);
       const name = els.name && els.name.value.trim();
       if (name) lines.push('Меня зовут: ' + name);
+      const phone = els.phoneInput && els.phoneInput.value.trim();
+      if (phone) lines.push('Телефон: ' + phone);
       return lines.join('\n');
+    }
+
+    function loadBusy() {
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+      fetch(SITE_PULT + '/api/site-busy', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+        .then((r) => r.json())
+        .then((data) => {
+          if (timer) clearTimeout(timer);
+          if (!data || !data.ok || !Array.isArray(data.busy)) return;
+          BUSY.clear();
+          data.busy.forEach((r) => {
+            const a = parseKey(String(r.from || ''));
+            const b = parseKey(String(r.to || ''));
+            if (!r.from || !r.to || !(b > a)) return;
+            for (let d = new Date(a); d < b; d = addDays(d, 1)) BUSY.add(keyOf(d));
+          });
+          if (start && end && !rangeValid(start, end)) {
+            start = null; end = null;
+            updateSummary('Часть выбранных дат уже занята — выберите другие.');
+          }
+          renderCalendar();
+        })
+        .catch(() => { if (timer) clearTimeout(timer); });
     }
 
     els.submit.addEventListener('click', () => {
@@ -362,8 +390,38 @@
         calRoot.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
-      updateSummary('Открыли Телеграм — нажмите «Отправить» в чате, чтобы мы получили заявку.');
+      const phone = els.phoneInput ? els.phoneInput.value.trim() : '';
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length < 10 || digits.length > 15) {
+        updateSummary('Укажите телефон для связи — например, +7 999 000-00-00.');
+        if (els.phoneInput) els.phoneInput.focus();
+        return;
+      }
+      const opt = els.format && els.format.options[els.format.selectedIndex];
+      const nights = nightsCount();
+      const payload = {
+        kind: 'booking',
+        name: (els.name && els.name.value.trim()) || 'Гость с сайта',
+        phone: phone,
+        format: els.format ? els.format.value : '',
+        formatLabel: opt ? opt.text : '',
+        dates: fmtFull(start) + ' — ' + fmtFull(end),
+        nights: String(nights),
+        guests: String(guests),
+        total: (els.totalEl.textContent && els.totalEl.textContent !== '—' && els.totalEl.textContent !== 'уточним') ? els.totalEl.textContent : '',
+        checkin: keyOf(start),
+        checkout: keyOf(end),
+        unit: 'dome',
+        page: location.href
+      };
+      try {
+        fetch(SITE_PULT + '/api/site-booking', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload), keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
+      window.open(TELEGRAM_BOT + '?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
+      updateSummary('Заявка отправлена. Открыли Телеграм — нажмите «Отправить» в чате, чтобы мы получили её быстрее.');
     });
 
     if (els.phone) {
@@ -376,6 +434,9 @@
 
     renderCalendar();
     updateSummary('');
+    loadBusy();
+    setInterval(loadBusy, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBusy(); });
   }
 
   /* ---------- Карточка «Задать вопрос» ---------- */
@@ -383,6 +444,7 @@
   if (qForm) {
     const qText = $('#qText', qForm);
     const qName = $('#qName', qForm);
+    const qPhone = $('#qPhone', qForm);
     const chips = $$('.ask-chip', qForm);
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -394,10 +456,24 @@
       e.preventDefault();
       const question = (qText && qText.value.trim()) || '';
       if (!question) { if (qText) { qText.focus(); qText.placeholder = 'Напишите вопрос, например: свободны ли даты на выходные?'; } return; }
+      const phone = qPhone ? qPhone.value.trim() : '';
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length < 10 || digits.length > 15) {
+        if (qPhone) { qPhone.focus(); qPhone.placeholder = 'Укажите телефон для связи'; }
+        return;
+      }
+      const name = (qName && qName.value.trim()) || 'Гость с сайта';
       const lines = ['Вопрос с сайта МаВи', ''];
-      const name = qName && qName.value.trim();
-      if (name) lines.push('Имя: ' + name);
+      if (name && qName && qName.value.trim()) lines.push('Имя: ' + name);
+      if (phone) lines.push('Телефон: ' + phone);
       lines.push(question);
+      try {
+        fetch(SITE_PULT + '/api/site-booking', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'question', name: name, phone: phone, question: question, page: location.href }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
       window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     });
   }

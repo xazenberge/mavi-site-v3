@@ -377,8 +377,12 @@
           <div class="guests-row"><button id="guestsMinus" type="button" aria-label="Меньше гостей">−</button><b id="guestsVal">2 гостя</b><button id="guestsPlus" type="button" aria-label="Больше гостей">+</button></div>
         </div>
         <div class="bs-field">
-          <label for="bsName">Ваше имя (необязательно)</label>
+          <label for="bsName">Ваше имя</label>
           <input id="bsName" type="text" name="name" placeholder="Как к вам обращаться" autocomplete="name">
+        </div>
+        <div class="bs-field">
+          <label for="bsPhoneInput">Телефон для связи</label>
+          <input id="bsPhoneInput" type="tel" name="phone" placeholder="+7 999 000-00-00" autocomplete="tel" required>
         </div>
         <div class="bs-total"><span>Ночей: <b id="bsNights" style="font-family:var(--body);font-size:13px;color:inherit">—</b></span><b id="bsTotal">—</b></div>
         <button class="btn btn-lime btn-block" id="bsSubmit" type="button">Забронировать в Телеграме <span class="arr">→</span></button>
@@ -407,7 +411,8 @@
         </div>
         <textarea id="qText" name="question" placeholder="Например: хотим приехать компанией 5 человек в эту субботу — свободна ли беседка с баней?"></textarea>
         <div class="ask-row">
-          <input id="qName" type="text" name="name" placeholder="Ваше имя (необязательно)" autocomplete="name">
+          <input id="qName" type="text" name="name" placeholder="Ваше имя" autocomplete="name">
+          <input id="qPhone" type="tel" name="phone" placeholder="Телефон для связи" autocomplete="tel" required>
           <button class="btn btn-lime" type="submit">Отправить <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 4-5 5 3z"/></svg></button>
         </div>
         <p class="ask-hint">Нажимая кнопку, вы открываете Телеграм — останется нажать «Отправить». Или позвоните: <a href="tel:+79937903553">+7 993 790-35-53</a>.</p>

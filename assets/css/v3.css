@@ -480,7 +480,7 @@ p{margin:0 0 1em}
 .ask-card textarea{width:100%;min-height:96px;resize:vertical;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:13px 15px;font-family:inherit;font-size:14.5px;outline:none}
 .ask-card textarea::placeholder{color:rgba(255,255,255,.4)}
 .ask-card textarea:focus{border-color:var(--lime)}
-.ask-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.ask-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px}
 .ask-card input{width:100%;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:13px 17px;font-family:inherit;font-size:14px;outline:none}
 .ask-card input::placeholder{color:rgba(255,255,255,.4)}
 .ask-card input:focus{border-color:var(--lime)}
