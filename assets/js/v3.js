@@ -224,8 +224,10 @@
     setRange('2026-12-29', '2027-01-03', 15000);
     setRange('2027-01-04', '2027-01-07', 12000);
     setRange('2027-01-08', '2027-01-10', 9000);
-    setRange('2027-02-23', '2027-02-23', 12000);
-    setRange('2027-03-08', '2027-03-08', 12000);
+    setRange('2027-02-23', '2027-02-23', 10000);
+    setRange('2027-03-08', '2027-03-08', 10000);
+    // 9 марта 2027 — считать выходным днём: дом 8 000 ₽ (решение владельца 18.12.2026).
+    const WEEKEND_LIKE = new Set(['2027-03-09']);
     // Лето — май–сентябрь: будни 4 000 ₽, выходные (пятница, суббота) 7 000 ₽.
     // Зима — остальные месяцы: будни 5 000 ₽, выходные 8 000 ₽.
     const isSummer = (d) => { const m = d.getMonth(); return m >= 4 && m <= 8; };
@@ -237,6 +239,7 @@
     const nightPrice = (d) => {
       const k = keyOf(d);
       if (PRICE_OVERRIDES.has(k)) return PRICE_OVERRIDES.get(k);
+      if (WEEKEND_LIKE.has(k)) return 8000;
       const wd = d.getDay();
       const weekend = (wd === 5 || wd === 6);
       if (isSummer(d)) return weekend ? 7000 : 4000;
