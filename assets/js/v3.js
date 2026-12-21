@@ -418,6 +418,24 @@
         .catch(() => { if (timer) clearTimeout(timer); });
     }
 
+    function postOnce(payload) {
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+      return fetch(SITE_PULT + '/api/site-booking', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), keepalive: true,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then((r) => {
+        if (timer) clearTimeout(timer);
+        return r.json().then((j) => {
+          if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+          return j;
+        });
+      }).catch((e) => { if (timer) clearTimeout(timer); throw e; });
+    }
+    function postToPult(payload) {
+      return postOnce(payload).catch(() => new Promise((res) => setTimeout(res, 1200)).then(() => postOnce(payload)));
+    }
     els.submit.addEventListener('click', () => {
       if (!start || !end) {
         updateSummary('Сначала выберите дату заезда и выезда в календаре.');
@@ -451,21 +469,30 @@
         unit: 'dome',
         page: location.href
       };
-      try {
-        fetch(SITE_PULT + '/api/site-booking', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload), keepalive: true
-        }).catch(() => {});
-      } catch (e) {}
-      if (contact.value === 'telegram') {
-        window.open(TELEGRAM_BOT + '?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
-        updateSummary('Заявка отправлена. Открыли Telegram — нажмите «Отправить» в чате, чтобы мы получили её быстрее.');
-      } else if (contact.value === 'max') {
-        window.open(SITE_MAX, '_blank', 'noopener');
-        updateSummary('Заявка отправлена. Открыли MAX — отправьте нам свой номер в чате «МаВи — гости», чтобы мы продолжили переписку.');
-      } else {
-        updateSummary('Заявка отправлена. Мы перезвоним вам на указанный номер.');
-      }
+      if (els.submit.disabled) return;
+      els.submit.disabled = true;
+      updateSummary('Отправляем заявку…');
+      postToPult(payload).then(() => {
+        els.submit.disabled = false;
+        if (contact.value === 'telegram') {
+          updateSummary('Заявка отправлена. Администратор МаВи свяжется с вами в Telegram.');
+        } else if (contact.value === 'max') {
+          updateSummary('Заявка отправлена. Администратор МаВи свяжется с вами в MAX.');
+        } else {
+          updateSummary('Заявка отправлена. Мы перезвоним вам на указанный номер.');
+        }
+      }).catch(() => {
+        els.submit.disabled = false;
+        if (contact.value === 'telegram') {
+          window.open(TELEGRAM_BOT + '?text=' + encodeURIComponent(buildMessage()), '_blank', 'noopener');
+          updateSummary('Не удалось передать заявку автоматически — открыли Telegram, нажмите «Отправить» в чате.');
+        } else if (contact.value === 'max') {
+          window.open(SITE_MAX, '_blank', 'noopener');
+          updateSummary('Не удалось передать заявку автоматически — открыли MAX, отправьте нам свой номер в чате «МаВи — гости».');
+        } else {
+          updateSummary('Не удалось передать заявку автоматически. Позвоните: +7 993 790-35-53.');
+        }
+      });
     });
 
     if (els.phone) {
@@ -516,18 +543,26 @@
       if (phone) lines.push('Телефон: ' + phone);
       lines.push('Как удобно связаться: ' + contactLabel);
       lines.push(question);
-      try {
-        fetch(SITE_PULT + '/api/site-booking', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ kind: 'question', name: name, phone: phone, question: question, contactMethod: contactValue, contactLabel: contactLabel, page: location.href }),
-          keepalive: true
-        }).catch(() => {});
-      } catch (e) {}
-      if (contactValue === 'telegram') {
-        window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
-      } else if (contactValue === 'max') {
-        window.open(SITE_MAX, '_blank', 'noopener');
-      }
+      const qBtn = qForm.querySelector('button[type="submit"]');
+      const qHint = qForm.querySelector('.ask-hint');
+      if (qBtn && qBtn.disabled) return;
+      if (qBtn) qBtn.disabled = true;
+      postToPult({
+        kind: 'question', name: name, phone: phone, question: question,
+        contactMethod: contactValue, contactLabel: contactLabel, page: location.href
+      }).then(() => {
+        if (qBtn) qBtn.disabled = false;
+        if (qText) qText.value = '';
+        if (qHint) qHint.textContent = 'Вопрос отправлен. Администратор МаВи свяжется с вами.';
+      }).catch(() => {
+        if (qBtn) qBtn.disabled = false;
+        if (contactValue === 'telegram') {
+          window.open('https://t.me/MaViVaM_bot?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+        } else if (contactValue === 'max') {
+          window.open(SITE_MAX, '_blank', 'noopener');
+        }
+        if (qHint) qHint.textContent = 'Не удалось передать автоматически — отправили через мессенджер или позвоните: +7 993 790-35-53.';
+      });
     });
   }
 
