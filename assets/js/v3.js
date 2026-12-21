@@ -208,6 +208,29 @@
     const sameDay = (a, b) => a && b && keyOf(a) === keyOf(b);
     const fmtFull = (d) => d.getDate() + ' ' + MONTHS_GEN[d.getMonth()] + ' ' + d.getFullYear();
     const fmtMoney = (n) => n.toLocaleString('ru-RU') + ' ₽';
+    const phoneDigits = (raw) => {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (d.length === 10 && d[0] === '9') d = '7' + d;
+      if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+      return d;
+    };
+    const formatRuPhone = (raw) => {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d[0] === '8') d = '7' + d.slice(1);
+      if (d[0] === '9') d = '7' + d;
+      if (d[0] !== '7') return '+' + d.slice(0, 15);
+      let r = '+7';
+      if (d.length > 1) r += ' ' + d.slice(1, 4);
+      if (d.length > 4) r += ' ' + d.slice(4, 7);
+      if (d.length > 7) r += '-' + d.slice(7, 9);
+      if (d.length > 9) r += '-' + d.slice(9, 11);
+      return r;
+    };
+    const validRuPhone = (raw) => {
+      const d = phoneDigits(raw);
+      return d.length === 11 && d[0] === '7';
+    };
 
     const SITE_PULT = 'https://mavi-pult.tailc00853.ts.net';
     const TELEGRAM_BOT = 'https://t.me/MaViVaM_bot';
@@ -436,6 +459,13 @@
     function postToPult(payload) {
       return postOnce(payload).catch(() => new Promise((res) => setTimeout(res, 1200)).then(() => postOnce(payload)));
     }
+    if (els.phoneInput) {
+      els.phoneInput.setAttribute('placeholder', '+7 900 000-00-00');
+      els.phoneInput.addEventListener('input', () => {
+        const v = formatRuPhone(els.phoneInput.value);
+        if (els.phoneInput.value !== v) els.phoneInput.value = v;
+      });
+    }
     els.submit.addEventListener('click', () => {
       if (!start || !end) {
         updateSummary('Сначала выберите дату заезда и выезда в календаре.');
@@ -443,9 +473,9 @@
         return;
       }
       const phone = els.phoneInput ? els.phoneInput.value.trim() : '';
-      const digits = phone.replace(/\D/g, '');
-      if (digits.length < 10 || digits.length > 15) {
-        updateSummary('Укажите телефон для связи — например, +7 999 000-00-00.');
+      const digits = phoneDigits(phone);
+      if (!validRuPhone(phone)) {
+        updateSummary('Укажите телефон правильно: +7 900 000-00-00 (номер с 8 автоматически станет +7).');
         if (els.phoneInput) els.phoneInput.focus();
         return;
       }
@@ -455,7 +485,7 @@
       const payload = {
         kind: 'booking',
         name: (els.name && els.name.value.trim()) || 'Гость с сайта',
-        phone: phone,
+        phone: '+' + digits,
         contactMethod: contact.value,
         contactLabel: contact.label,
         format: els.format ? els.format.value : '',
@@ -518,6 +548,32 @@
     const qPhone = $('#qPhone', qForm);
     const qContact = $('#qContact', qForm);
     const chips = $$('.ask-chip', qForm);
+    const qPhoneDigits = (raw) => {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (d.length === 10 && d[0] === '9') d = '7' + d;
+      if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+      return d;
+    };
+    const qFormatPhone = (raw) => {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d[0] === '8') d = '7' + d.slice(1);
+      if (d[0] === '9') d = '7' + d;
+      if (d[0] !== '7') return '+' + d.slice(0, 15);
+      let r = '+7';
+      if (d.length > 1) r += ' ' + d.slice(1, 4);
+      if (d.length > 4) r += ' ' + d.slice(4, 7);
+      if (d.length > 7) r += '-' + d.slice(7, 9);
+      if (d.length > 9) r += '-' + d.slice(9, 11);
+      return r;
+    };
+    if (qPhone) {
+      qPhone.setAttribute('placeholder', '+7 900 000-00-00');
+      qPhone.addEventListener('input', () => {
+        const v = qFormatPhone(qPhone.value);
+        if (qPhone.value !== v) qPhone.value = v;
+      });
+    }
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
         chips.forEach((c) => c.classList.toggle('active', c === chip));
@@ -529,18 +585,19 @@
       const question = (qText && qText.value.trim()) || '';
       if (!question) { if (qText) { qText.focus(); qText.placeholder = 'Напишите вопрос, например: свободны ли даты на выходные?'; } return; }
       const phone = qPhone ? qPhone.value.trim() : '';
-      const digits = phone.replace(/\D/g, '');
-      if (digits.length < 10 || digits.length > 15) {
+      const digits = qPhoneDigits(phone);
+      if (!(digits.length === 11 && digits[0] === '7')) {
         if (qPhone) { qPhone.focus(); qPhone.placeholder = 'Укажите телефон для связи'; }
         return;
       }
+      const phoneNorm = '+' + digits;
       const name = (qName && qName.value.trim()) || 'Гость с сайта';
       const cSel = qContact;
       const contactValue = cSel ? cSel.value : 'telegram';
       const contactLabel = (cSel && cSel.options[cSel.selectedIndex]) ? cSel.options[cSel.selectedIndex].text : 'Telegram';
       const lines = ['Вопрос с сайта МаВи', ''];
       if (name && qName && qName.value.trim()) lines.push('Имя: ' + name);
-      if (phone) lines.push('Телефон: ' + phone);
+      if (phoneNorm) lines.push('Телефон: ' + phoneNorm);
       lines.push('Как удобно связаться: ' + contactLabel);
       lines.push(question);
       const qBtn = qForm.querySelector('button[type="submit"]');
@@ -548,7 +605,7 @@
       if (qBtn && qBtn.disabled) return;
       if (qBtn) qBtn.disabled = true;
       postToPult({
-        kind: 'question', name: name, phone: phone, question: question,
+        kind: 'question', name: name, phone: phoneNorm, question: question,
         contactMethod: contactValue, contactLabel: contactLabel, page: location.href
       }).then(() => {
         if (qBtn) qBtn.disabled = false;
