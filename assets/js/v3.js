@@ -210,16 +210,17 @@
     const fmtMoney = (n) => n.toLocaleString('ru-RU') + ' ₽';
     const phoneDigits = (raw) => {
       let d = String(raw || '').replace(/\D/g, '');
-      if (d.length === 10 && d[0] === '9') d = '7' + d;
-      if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+      if (d.length === 10) d = '7' + d;
+      else if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
       return d;
     };
     const formatRuPhone = (raw) => {
       let d = String(raw || '').replace(/\D/g, '');
       if (!d) return '';
-      if (d[0] === '8') d = '7' + d.slice(1);
-      if (d[0] === '9') d = '7' + d;
-      if (d[0] !== '7') return '+' + d.slice(0, 15);
+      if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+      if (d.length === 10) d = '7' + d;
+      if (d[0] !== '7') return '+' + d.slice(0, 12);
+      if (d.length > 11) return '+' + d.slice(0, 12);
       let r = '+7';
       if (d.length > 1) r += ' ' + d.slice(1, 4);
       if (d.length > 4) r += ' ' + d.slice(4, 7);
@@ -229,7 +230,7 @@
     };
     const validRuPhone = (raw) => {
       const d = phoneDigits(raw);
-      return d.length === 11 && d[0] === '7';
+      return (d.length === 11 || d.length === 12) && d[0] === '7';
     };
 
     const SITE_PULT = 'https://mavi-pult.tailc00853.ts.net';
@@ -553,16 +554,17 @@
     const chips = $$('.ask-chip', qForm);
     const qPhoneDigits = (raw) => {
       let d = String(raw || '').replace(/\D/g, '');
-      if (d.length === 10 && d[0] === '9') d = '7' + d;
-      if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+      if (d.length === 10) d = '7' + d;
+      else if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
       return d;
     };
     const qFormatPhone = (raw) => {
       let d = String(raw || '').replace(/\D/g, '');
       if (!d) return '';
-      if (d[0] === '8') d = '7' + d.slice(1);
-      if (d[0] === '9') d = '7' + d;
-      if (d[0] !== '7') return '+' + d.slice(0, 15);
+      if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+      if (d.length === 10) d = '7' + d;
+      if (d[0] !== '7') return '+' + d.slice(0, 12);
+      if (d.length > 11) return '+' + d.slice(0, 12);
       let r = '+7';
       if (d.length > 1) r += ' ' + d.slice(1, 4);
       if (d.length > 4) r += ' ' + d.slice(4, 7);
@@ -589,7 +591,7 @@
       if (!question) { if (qText) { qText.focus(); qText.placeholder = 'Напишите вопрос, например: свободны ли даты на выходные?'; } return; }
       const phone = qPhone ? qPhone.value.trim() : '';
       const digits = qPhoneDigits(phone);
-      if (!(digits.length === 11 && digits[0] === '7')) {
+      if (!((digits.length === 11 || digits.length === 12) && digits[0] === '7')) {
         if (qPhone) { qPhone.focus(); qPhone.placeholder = 'Укажите телефон для связи'; }
         return;
       }
