@@ -362,6 +362,22 @@
       if (els.hint) els.hint.textContent = message || '';
     }
 
+    function showBookingAccepted(contact) {
+      const box = document.getElementById('bsSuccess');
+      const how = document.getElementById('bsSuccessHow');
+      let via = 'Администратор МаВи свяжется с вами в ближайшее время.';
+      if (contact === 'telegram') via = 'Свяжемся с вами в Telegram.';
+      else if (contact === 'max') via = 'Свяжемся с вами в MAX.';
+      else if (contact === 'call') via = 'Перезвоним на указанный номер.';
+      if (how) how.textContent = via;
+      if (box) {
+        box.hidden = false;
+        box.classList.add('is-on');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updateSummary('');
+    }
+
     calRoot.addEventListener('click', (e) => {
       const cell = e.target.closest('.cal-day');
       if (!cell || cell.disabled || cell.classList.contains('empty')) return;
@@ -508,13 +524,7 @@
       updateSummary('Отправляем заявку…');
       postToPult(payload).then(() => {
         els.submit.disabled = false;
-        if (contact.value === 'telegram') {
-          updateSummary('Заявка отправлена. Администратор МаВи свяжется с вами в Telegram.');
-        } else if (contact.value === 'max') {
-          updateSummary('Заявка отправлена. Администратор МаВи свяжется с вами в MAX.');
-        } else {
-          updateSummary('Заявка отправлена. Мы перезвоним вам на указанный номер.');
-        }
+        showBookingAccepted(contact.value);
       }).catch(() => {
         els.submit.disabled = false;
         if (contact.value === 'telegram') {

@@ -482,6 +482,14 @@ html[data-season="summer"] .tile:hover .circle-arrow,html[data-season="summer"] 
 .bs-total span{font-size:13px;color:rgba(255,255,255,.6)}
 .bs-total b{font-family:var(--display);font-size:30px;color:var(--lime);font-weight:600;line-height:1}
 .bs-note{font-size:11.5px;color:rgba(255,255,255,.48);margin-top:10px;line-height:1.5}
+.bs-success{display:none;margin:0 0 18px;padding:22px 18px 18px;border-radius:20px;text-align:center;background:linear-gradient(180deg,rgba(196,232,74,.18),rgba(255,255,255,.05));border:1.5px solid var(--lime);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.bs-success.is-on{display:block;animation:bsOkIn .4s ease}
+.bs-success-mark{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;line-height:1}
+.bs-success h3{font-size:24px;margin:0 0 8px;color:#fff}
+.bs-success p{margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,.92)}
+.bs-success-line{height:1px;margin:14px auto;width:72%;background:rgba(255,255,255,.18)}
+.bs-success-sub{font-size:13.5px;color:rgba(255,255,255,.7)}
+@keyframes bsOkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .bs-phone{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:13.5px;color:rgba(255,255,255,.78);text-decoration:none}
 .bs-phone:hover{color:#fff}
 
